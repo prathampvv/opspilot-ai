@@ -10,7 +10,14 @@ from pydantic import BaseModel, Field
 
 gate = Lock()
 MODEL = "nomic-embed-text"
-LLM = "llama3.2:3b"
+import os
+from . import gemini
+from .db import remote_url
+
+PROVIDER = os.getenv("OPSPILOT_AI_PROVIDER", "ollama")
+if PROVIDER not in ("ollama", "gemini") or bool(remote_url) != (PROVIDER == "gemini"):
+    raise RuntimeError("Use Gemini with the cloud database and Ollama with local PostgreSQL.")
+LLM = gemini.MODEL if PROVIDER == "gemini" else "llama3.2:3b"
 
 def ollama(endpoint, payload):
     try:
@@ -28,9 +35,19 @@ def ollama(endpoint, payload):
     except (httpx.HTTPStatusError, ValueError):
         raise HTTPException(502, "Ollama request failed. Check model and available memory.")
 
+def chat(payload):
+    if PROVIDER == "gemini":
+        return gemini.generate(payload)
+    return ollama("chat", payload)
+
 def embed(texts, query=False):
     prefix = "search_query: " if query else "search_document: "
-    data = ollama("embed", {"model":MODEL, "input":[prefix+t for t in texts]})
+    if PROVIDER == "gemini":
+        if not query or len(texts) != 1:
+            raise HTTPException(409, "Use the dedicated cloud indexer for documents")
+        data = gemini.query_vector(texts[0])
+    else:
+        data = ollama("embed", {"model":MODEL, "input":[prefix+t for t in texts]})
     vectors = data.get("embeddings", [])
     if not isinstance(vectors,list) or len(vectors)!=len(texts):
         raise HTTPException(502,"Missing embeddings")
@@ -91,7 +108,7 @@ def grounded(snapshot,logs):
                 "the case and that reference. State uncertainty about underlying causes. "
                 "Do not recommend changes or commands.")
         references = [dict(sentence_id=i,**ref) for i,ref in choices.items()]
-        data = ollama("chat",dict(model=LLM,stream=False,format=schema,
+        data = chat(dict(model=LLM,stream=False,format=schema,
             options=dict(num_ctx=3072,num_predict=350,temperature=0),
             messages=[dict(role="system",content=task),
                       dict(role="user",content=json.dumps(dict(case=case,references=references)))]))
