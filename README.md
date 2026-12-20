@@ -34,45 +34,13 @@ In a local run, the model suggested **high** for an incident reported as **criti
 
 The [React incident desk](frontend/demo/) runs on a Render Static Site. The [FastAPI demo](backend/app/public_demo.py) accepts only predefined scenarios. It returns the report to the browser without writing incident history or exposing approval and automation endpoints.
 
-```mermaid
-flowchart TD
-    UI[React on Render] --> API[FastAPI on Render]
-    API -->|Cached report| UI
-    API -->|Fresh investigation| G[LangGraph]
-    G --> T[Gemini triage]
-    T --> E[Gemini Embedding 2]
-    E -->|768 dimensions| DB[Neon PostgreSQL with pgvector]
-    DB -->|Top three runbooks| D[Gemini diagnosis]
-    D --> V[Citation and severity checks]
-    V --> API
-```
+[![Public demo architecture. React sends a preset scenario to FastAPI. LangGraph uses Gemini and Neon pgvector to return a report with checked citations.](docs/images/architecture-cloud.svg)](docs/images/architecture-cloud.svg)
 
 The cloud graph uses Gemini 3.1 Flash-Lite. The evaluation below measures the local Ollama model. The [health endpoint](https://opspilot-api-prathampvv.onrender.com/health) checks the API process. Run an investigation to exercise retrieval and generation.
 
 ### Full local workspace
 
-```mermaid
-flowchart TD
-  UI[React incident desk] --> API[FastAPI]
-  API -->|Queue job| Q[Redis]
-  Q --> W[Python worker]
-  W --> G[LangGraph investigation]
-  API -->|Synchronous request| G
-  G --> T[Ollama triage]
-  T --> R[Runbook retrieval and diagnosis]
-  R <-->|Vector search| DB[PostgreSQL and pgvector]
-  R --> D{Evidence checks}
-  D -->|Supported| A[Assess signals]
-  D -->|Insufficient| H[Flag uncertainty]
-  A --> S[Save report]
-  H --> S
-  S --> DB
-  API --> P[Approval policy]
-  P --> DB
-  N[n8n] -->|Request simulation and verify audit| API
-  M[Prometheus] -->|Scrape metrics| API
-  F[Grafana] --> M
-```
+[![Local architecture. FastAPI coordinates n8n approvals and direct or Redis queued investigations using LangGraph, Ollama and PostgreSQL. Prometheus supplies metrics to Grafana.](docs/images/architecture-local.svg)](docs/images/architecture-local.svg)
 
 PostgreSQL stores incidents, jobs, investigations and approval events. Redis queues work so the API can return a job ID before local inference finishes. The worker and synchronous endpoint share the investigation graph.
 
