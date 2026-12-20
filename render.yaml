@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: opspilot-api-prathampvv
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn app.public_demo:cloud_app --factory --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: OPSPILOT_AI_PROVIDER
+        value: gemini
+      - key: OPSPILOT_DATABASE_URL
+        sync: false
+      - key: OPSPILOT_GEMINI_KEY
+        sync: false
