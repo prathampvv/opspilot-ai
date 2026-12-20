@@ -50,3 +50,13 @@ def test_budget(monkeypatch):
     assert e.value.status_code==429
     now[0]=86401
     assert not b.run("checkout",lambda k: {})["cached"]
+
+
+def test_demo_origin(monkeypatch):
+    site = "https://opspilot-example.onrender.com"
+    monkeypatch.setenv("OPSPILOT_DEMO_ORIGIN",site)
+    c=TestClient(create_demo(Mock(return_value={})))
+    headers={"Origin":site,"Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"X-OpsPilot-Demo"}
+    assert c.options(URL,headers=headers).status_code==200
+    assert c.options(URL,headers={**headers,"Origin":"https://other.invalid"}).status_code==400
+    assert c.post(URL,headers={**HEAD,"Origin":site}).headers["access-control-allow-origin"]==site

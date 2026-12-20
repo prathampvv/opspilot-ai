@@ -93,6 +93,15 @@ def create_demo(invoke):
         except Exception:
             raise HTTPException(503,"Investigation temporarily unavailable.") from None
 
+    origin = os.getenv("OPSPILOT_DEMO_ORIGIN")
+    if origin:
+        import re
+        from fastapi.middleware.cors import CORSMiddleware
+        if not re.fullmatch(r"https://[a-z0-9-]+[.]onrender[.]com", origin):
+            raise RuntimeError("Expected a single HTTPS Render site origin without trailing slash")
+        api.add_middleware(CORSMiddleware, allow_origins=[origin], allow_methods=["GET","POST"],
+                           allow_headers=["X-OpsPilot-Demo"])
+
     return api
 
 
