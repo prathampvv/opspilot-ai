@@ -1,5 +1,7 @@
 # OpsPilot — Multi-Agent AI Incident Investigation & Workflow Automation Platform
 
+[![OpsPilot CI](https://github.com/prathampvv/opspilot-ai/actions/workflows/opspilot-ci.yml/badge.svg?branch=main)](https://github.com/prathampvv/opspilot-ai/actions/workflows/opspilot-ci.yml)
+
 **Developed by [Pratham Verma](https://github.com/prathampvv)**
 
 OpsPilot helps an on-call engineer investigate service incidents. It searches local runbooks, checks quoted evidence, and records what still needs investigation. A reviewer can authorize a simulated diagnostic. **No live remediation runs.**
