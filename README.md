@@ -1,12 +1,22 @@
 # OpsPilot — Multi-Agent AI Incident Investigation & Workflow Automation Platform
 
 [![OpsPilot CI](https://github.com/prathampvv/opspilot-ai/actions/workflows/opspilot-ci.yml/badge.svg?branch=main)](https://github.com/prathampvv/opspilot-ai/actions/workflows/opspilot-ci.yml)
+[![Live demo on Render](https://img.shields.io/badge/Live_demo-Render-17664f?logo=render&logoColor=white)](https://opspilot-prathampvv.onrender.com/)
+![FastAPI](https://img.shields.io/badge/Python-FastAPI-00796b?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/AI-LangGraph-253746)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-336791?logo=postgresql&logoColor=white)
 
 **Developed by [Pratham Verma](https://github.com/prathampvv)**
 
-OpsPilot helps an on-call engineer investigate service incidents. It searches local runbooks, checks quoted evidence, and records what still needs investigation. A reviewer can authorize a simulated diagnostic. **No live remediation runs.**
+OpsPilot helps an on-call engineer investigate service incidents. It searches operational runbooks, checks quoted evidence, and records what still needs investigation. A reviewer can authorize a simulated diagnostic. **No live remediation runs.**
 
-[Architecture](#architecture) · [Local setup](#local-setup) · [Evaluation](#evaluation) · [CI workflow](.github/workflows/opspilot-ci.yml) · [Dark theme](docs/images/dark.png)
+**[Open the live demo](https://opspilot-prathampvv.onrender.com/)** · [Architecture](#architecture) · [Local setup](#local-setup) · [Evaluation](#evaluation) · [CI workflow](.github/workflows/opspilot-ci.yml) · [Dark theme](docs/images/dark.png)
+
+## Try a live investigation
+
+Choose **Checkout payments failing**, **Sessions expire during login** or **Archive writes failing**, then click **Run investigation**. Expand **Triage** to see the severity rationale and **Retrieved runbooks** to compare the supporting evidence. The first request can take a minute while the API wakes up.
+
+The public demo uses synthetic incidents and live Gemini inference. Reports are marked **Fresh** or **Cached**. The API can reuse a report for 15 minutes. New investigations share a 30-second cooldown and a limit of 12 attempts per rolling 24 hours per server process. A restart resets these limits.
 
 ![OpsPilot incident desk showing an incident queue and Redis investigation](docs/images/light.png)
 
@@ -19,6 +29,27 @@ A payment service returns HTTP 503. Its logs show connection timeouts and 100 ac
 In a local run, the model suggested **high** for an incident reported as **critical**. OpsPilot preserved the reported severity and flagged the discrepancy. The model also labeled the symptom as an application issue while retrieval surfaced database evidence. Triage sees the incident text. Diagnosis also receives logs.
 
 ## Architecture
+
+### Public demo
+
+The [React incident desk](frontend/demo/) runs on a Render Static Site. The [FastAPI demo](backend/app/public_demo.py) accepts only predefined scenarios. It returns the report to the browser without writing incident history or exposing approval and automation endpoints.
+
+```mermaid
+flowchart TD
+    UI[React on Render] --> API[FastAPI on Render]
+    API -->|Cached report| UI
+    API -->|Fresh investigation| G[LangGraph]
+    G --> T[Gemini triage]
+    T --> E[Gemini Embedding 2]
+    E -->|768 dimensions| DB[Neon PostgreSQL with pgvector]
+    DB -->|Top three runbooks| D[Gemini diagnosis]
+    D --> V[Citation and severity checks]
+    V --> API
+```
+
+The cloud graph uses Gemini 3.1 Flash-Lite. The evaluation below measures the local Ollama model. The [health endpoint](https://opspilot-api-prathampvv.onrender.com/health) checks the API process. Run an investigation to exercise retrieval and generation.
+
+### Full local workspace
 
 ```mermaid
 flowchart TD
