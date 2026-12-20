@@ -1,0 +1,25 @@
+services:
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "127.0.0.1:3100:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/admin_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GOMAXPROCS: "2"
+    secrets:
+      - admin_password
+    mem_limit: 384m
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/providers:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/boards:/etc/opspilot:ro
+volumes:
+  grafana_data:
+secrets:
+  admin_password:
+    file: ./grafana/.env

@@ -1,0 +1,12 @@
+[
+["DB-01","PostgreSQL connection pool exhaustion","Signals include database connection timeout, active connections at the pool limit and checkout failures. Compare active versus maximum connections, waiting clients and transaction age. A saturated pool alone cannot distinguish traffic spikes from leaked connections or slow queries."],
+["MEM-01","Memory leak","When resident memory climbs steadily across repeated workloads, compare heap size after garbage collection across similar traffic intervals. Separate gradual retention from a temporary surge."],
+["CPU-01","High CPU utilization","Compare processor saturation and run queue length with request throughput. Inspect hot functions and throttling metrics before attributing high load to a code regression."],
+["CACHE-01","Redis connectivity failure","For cache connection refused, Redis timeouts or failed cache reads, compare client errors with Redis availability, DNS resolution and connection counts. Distinguish network errors from cache misses."],
+["API-01","API latency spike","For rising p95 or p99 request duration, compare traces across endpoints. Look for a slow dependency span and compare queue time with execution time."],
+["DB-02","PostgreSQL deadlocks","For deadlock detected or SQLSTATE 40P01 inspect the database deadlock report. Compare participating transaction IDs, lock order and affected tables. A long wait alone does not prove a cycle."],
+["DISK-01","Disk space exhaustion","For no space left on device or ENOSPC check free bytes and inode availability on the affected mount. Compare growth rates for logs and temporary files."],
+["APP-01","Service crash loop","For repeated process exits or container restarts inspect exit codes and the last logs before termination. Compare restart timing with memory limits and health events."],
+["HTTP-01","Gateway errors HTTP 502 or 503","For bad gateway or service unavailable inspect upstream health and gateway logs. Compare failed requests with backend response codes before attributing failure to the proxy."],
+["REL-01","Deployment regression","For rollout failures or errors after release compare build versions, timestamps and error rates across new and previous replicas. Inspect startup configuration differences without exposing secrets."]
+]

@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: OpsPilot
+    type: file
+    folder: OpsPilot
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/opspilot

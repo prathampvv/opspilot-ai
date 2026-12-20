@@ -1,0 +1,17 @@
+fastapi==0.115.12
+pydantic>=2.10,<2.13
+httpx==0.28.1
+uvicorn==0.34.2
+pytest==8.3.5
+SQLAlchemy==2.0.41
+alembic==1.16.1
+psycopg[binary]==3.2.9
+python-dotenv==1.1.0
+
+langgraph==0.4.8
+langchain-core==0.3.65
+langgraph-checkpoint==2.0.26
+langgraph-prebuilt==0.2.2
+redis==5.2.1
+
+prometheus-client==0.22.1
