@@ -81,6 +81,14 @@ PostgreSQL stores incidents, jobs, investigations and approval events. Redis que
 - The report flags severity disagreements, missing or invalid reported severity, and critical suggestions. The flag is informational. It does not issue an approval.
 - The API permits a pool diagnostic request only for an untruncated report with observed saturation, 100% utilization and a matched DB-01 citation. A reviewer approves or rejects it. Only an operator can record the approved simulation. Expired requests and invalid transitions are blocked.
 
+## n8n automation workflow
+
+A reviewer approves a diagnostic request before n8n runs. The [workflow](workflow/OpsPilot.json) validates the approval ID, checks that the approval is still valid, and asks FastAPI to record a simulation. It then reads the audit trail and returns **Confirmed** only after verifying the recorded event.
+
+[![Successful n8n execution from Approval webhook through Simulate and Read audit trail to Confirmed, with branches for invalid or blocked requests and audit checks](docs/images/n8n-execution.webp)](docs/images/n8n-execution.webp)
+
+*This local workflow completed in 931 ms. That time excludes the AI investigation and human review. The public demo does not run this workflow.*
+
 ## Local setup
 
 Tested locally on Windows with PowerShell, Python 3.12, Node.js 22, Docker Desktop and Ollama. Run commands from the repository root unless indicated. Use synthetic data and keep the demo on localhost.
